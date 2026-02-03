@@ -1,103 +1,86 @@
-let firstValue = null;
-let operator = null;
-let waitingForSecondValue = false;
+const display = document.getElementById("display")
+
+let firstValue = null
+let operator = null
+let waitingForSecond = false
 
 function updateDisplay(value) {
-  const display = document.querySelector('.calculator__output');
-  display.textContent = value;
+    display.textContent = value
 }
 
-function handleNumber(keyValue) {
-  const display = document.querySelector('.calculator__output');
-  const displayValue = display.textContent;
-
-  if (waitingForSecondValue) {
-    updateDisplay(keyValue);
-    waitingForSecondValue = false;
-  } else {
-    updateDisplay(displayValue === '0' ? keyValue : displayValue + keyValue);
-  }
+function inputNumber(number) {
+    if (waitingForSecond) {
+        updateDisplay(number)
+        waitingForSecond = false
+    } else {
+ updateDisplay(display.textContent === "0" ? number : display.textContent + number)
+    }
 }
 
-function handleDecimal() {
-  const display = document.querySelector('.calculator__output');
-  const displayValue = display.textContent;
-  
-  if (!displayValue.includes('.')) {
-    updateDisplay(displayValue + '.');
-  }
+function inputDecimal() {
+    if (!display.textContent.includes(".")) {
+        updateDisplay(display.textContent + ".")
+    }
 }
 
-function handleClear() {
-  updateDisplay('0');
-  firstValue = null;
-  operator = null;
-  waitingForSecondValue = false;
+function handleOperator(nextOperator) {
+    const currentValue = parseFloat(display.textContent)
+
+    if (operator && waitingForSecond) {
+        operator = nextOperator
+        return
+    }
+
+    if (firstValue === null) {
+        firstValue = currentValue
+    } else if (operator) {
+        const result = calculate(firstValue, currentValue, operator)
+        updateDisplay(result)
+        firstValue = result
+    }
+
+    operator = nextOperator
+    waitingForSecond = true
 }
 
-function handleOperator(keyValue) {
-  const display = document.querySelector('.calculator__output');
-  firstValue = parseFloat(display.textContent);
-  operator = keyValue;
-  waitingForSecondValue = true;
+function calculate(a, b, operator) {
+    if (operator === "+") return a + b
+    if (operator === "-") return a - b
+    if (operator === "*") return a * b
+    if (operator === "÷") return a / b
 }
 
-function handleEqual() {
-  const display = document.querySelector('.calculator__output');
-  const displayValue = parseFloat(display.textContent);
-
-  if (operator && firstValue !== null) {
-    updateDisplay(calculate(firstValue, operator, displayValue));
-    firstValue = null;
-    operator = null;
-  }
+function clearAll() {
+    updateDisplay("0")
+    firstValue = null
+    operator = null
+    waitingForSecond = false
 }
 
-function calculate(a, operator, b) {
-  switch (operator) {
-    case '+':
-      return a + b;
-    case '-':
-      return a - b;
-    case '*':
-      return a * b;
-    case '÷':
-      return b === 0 ? 'Error' : a / b;
-    default:
-      return b;
-  }
+document.getElementById("zero").onclick = () => inputNumber("0")
+document.getElementById("one").onclick = () => inputNumber("1")
+document.getElementById("two").onclick = () => inputNumber("2")
+document.getElementById("three").onclick = () => inputNumber("3")
+document.getElementById("four").onclick = () => inputNumber("4")
+document.getElementById("five").onclick = () => inputNumber("5")
+document.getElementById("six").onclick = () => inputNumber("6")
+document.getElementById("seven").onclick = () => inputNumber("7")
+document.getElementById("eight").onclick = () => inputNumber("8")
+document.getElementById("nine").onclick = () => inputNumber("9")
+
+document.getElementById("decimal").onclick = inputDecimal
+document.getElementById("add").onclick = () => handleOperator("+")
+document.getElementById("subtract").onclick = () => handleOperator("-")
+document.getElementById("multiply").onclick = () => handleOperator("*")
+document.getElementById("divide").onclick = () => handleOperator("÷")
+
+document.getElementById("equals").onclick = () => {
+    if (operator && firstValue !== null) {
+        const result = calculate(firstValue, parseFloat(display.textContent), operator)
+        updateDisplay(result)
+        firstValue = null
+        operator = null
+    }
 }
 
-// Event listener for all calculator keys
-const keys = document.querySelector('.calculator__keys');
-keys.addEventListener('click', (e) => {
-  if (!e.target.matches('button')) return;
-
-  const key = e.target;
-  const keyValue = key.textContent;
-
-  // Handle number keys
-  if (!isNaN(keyValue)) {
-    handleNumber(keyValue);
-  }
-
-  // Handle decimal
-  if (keyValue === '.') {
-    handleDecimal();
-  }
-
-  // Handle AC
-  if (keyValue === 'AC') {
-    handleClear();
-  }
-
-  // Handle operators (+, -, *, ÷)
-  if (key.classList.contains('calculator__key--operator')) {
-    handleOperator(keyValue);
-  }
-
-  // Handle equals
-  if (keyValue === '=') {
-    handleEqual();
-  }
-});
+document.getElementById("clear").onclick = clearAll
